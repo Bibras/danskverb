@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanskVerb — Master 500 Danish Verbs</title>
+    <meta name="description" content="Interactive vocabulary builder for the 500 most common Danish verbs. Learn with flashcards, quizzes, and spaced repetition.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Particles -->
+    <div id="particles-container"></div>
+
+    <!-- App Shell -->
+    <div id="app">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 40 40" fill="none">
+                            <rect x="2" y="2" width="36" height="36" rx="10" stroke="currentColor" stroke-width="2.5"/>
+                            <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="800" fill="currentColor">DV</text>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">DanskVerb</span>
+                        <span class="logo-subtitle">500 Most Common Verbs</span>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <div class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </div>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-view="flashcards" id="nav-flashcards">
+                    <div class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>
+                    </div>
+                    <span>Flashcards</span>
+                </li>
+                <li class="nav-item" data-view="quiz" id="nav-quiz">
+                    <div class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <span>Quiz</span>
+                </li>
+                <li class="nav-item" data-view="conjugation" id="nav-conjugation">
+                    <div class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                    </div>
+                    <span>Conjugation</span>
+                </li>
+                <li class="nav-item" data-view="wordlist" id="nav-wordlist">
+                    <div class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    </div>
+                    <span>Word List</span>
+                </li>
+                <li class="nav-item" data-view="progress" id="nav-progress">
+                    <div class="nav-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
+                    <span>Progress</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="streak-badge" id="streak-badge">
+                    <div class="streak-flame">🔥</div>
+                    <div class="streak-info">
+                        <span class="streak-count" id="streak-count">0</span>
+                        <span class="streak-label">day streak</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Header -->
+        <header id="mobile-header" class="mobile-header">
+            <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="mobile-logo">DanskVerb</div>
+            <div class="mobile-streak">🔥 <span id="mobile-streak-count">0</span></div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="main-content">
+
+            <!-- ==================== DASHBOARD VIEW ==================== -->
+            <section id="view-dashboard" class="view active">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Welcome back! 👋</h1>
+                        <p class="view-subtitle">Continue mastering Danish verbs</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card stat-card--primary" id="stat-learned">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-value" id="stat-learned-value">0</div>
+                        <div class="stat-label">Verbs Learned</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="stat-learned-bar"></div></div>
+                    </div>
+                    <div class="stat-card stat-card--accent" id="stat-mastered">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-value" id="stat-mastered-value">0</div>
+                        <div class="stat-label">Mastered</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="stat-mastered-bar"></div></div>
+                    </div>
+                    <div class="stat-card stat-card--success" id="stat-accuracy">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value" id="stat-accuracy-value">0%</div>
+                        <div class="stat-label">Accuracy</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="stat-accuracy-bar"></div></div>
+                    </div>
+                    <div class="stat-card stat-card--warm" id="stat-sessions">
+                        <div class="stat-icon">🧠</div>
+                        <div class="stat-value" id="stat-sessions-value">0</div>
+                        <div class="stat-label">Sessions</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="stat-sessions-bar"></div></div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card quick-actions">
+                        <h2 class="card-title">Quick Start</h2>
+                        <div class="action-buttons">
+                            <button class="action-btn action-btn--primary" id="btn-start-flashcards" onclick="switchView('flashcards')">
+                                <div class="action-btn-icon">🃏</div>
+                                <div class="action-btn-text">
+                                    <strong>Flashcards</strong>
+                                    <span>Review Danish verbs</span>
+                                </div>
+                                <svg class="action-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                            <button class="action-btn action-btn--accent" id="btn-start-quiz" onclick="switchView('quiz')">
+                                <div class="action-btn-icon">🧩</div>
+                                <div class="action-btn-text">
+                                    <strong>Quiz Mode</strong>
+                                    <span>Test your knowledge</span>
+                                </div>
+                                <svg class="action-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                            <button class="action-btn action-btn--warm" id="btn-start-conjugation" onclick="switchView('conjugation')">
+                                <div class="action-btn-icon">📝</div>
+                                <div class="action-btn-text">
+                                    <strong>Conjugation Drill</strong>
+                                    <span>Practice verb forms</span>
+                                </div>
+                                <svg class="action-btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card verb-of-day" id="verb-of-day-card">
+                        <div class="vod-badge">✨ Verb of the Day</div>
+                        <div class="vod-danish" id="vod-danish">at lære</div>
+                        <div class="vod-english" id="vod-english">to learn</div>
+                        <div class="vod-conjugation" id="vod-conjugation">
+                            <div class="vod-form"><span class="vod-label">Present</span><span class="vod-value" id="vod-present">lærer</span></div>
+                            <div class="vod-form"><span class="vod-label">Past</span><span class="vod-value" id="vod-past">lærte</span></div>
+                            <div class="vod-form"><span class="vod-label">Perfect</span><span class="vod-value" id="vod-perfect">har lært</span></div>
+                        </div>
+                        <div class="vod-example" id="vod-example">
+                            <em>"Jeg lærer dansk hver dag."</em>
+                            <span>— I learn Danish every day.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card recent-activity">
+                    <h2 class="card-title">Category Overview</h2>
+                    <div class="category-pills" id="category-overview">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== FLASHCARDS VIEW ==================== -->
+            <section id="view-flashcards" class="view">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Flashcards</h1>
+                        <p class="view-subtitle">Tap a card to reveal the answer</p>
+                    </div>
+                    <div class="view-controls">
+                        <select id="flashcard-category" class="select-control" aria-label="Filter by category">
+                            <option value="all">All Verbs</option>
+                            <option value="b1">Regular (b1)</option>
+                            <option value="b2">Regular (b2)</option>
+                            <option value="uv">Irregular (uv)</option>
+                            <option value="favorites">⭐ Favorites</option>
+                            <option value="difficult">🔴 Difficult</option>
+                        </select>
+                        <select id="flashcard-direction" class="select-control" aria-label="Card direction">
+                            <option value="en-da">English → Danish</option>
+                            <option value="da-en">Danish → English</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flashcard-container" id="flashcard-container">
+                    <div class="flashcard-progress">
+                        <div class="flashcard-counter"><span id="fc-current">1</span> / <span id="fc-total">500</span></div>
+                        <div class="flashcard-progress-bar"><div class="flashcard-progress-fill" id="fc-progress-fill"></div></div>
+                    </div>
+
+                    <div class="flashcard-wrapper" id="flashcard-wrapper">
+                        <div class="flashcard" id="flashcard" onclick="flipCard()">
+                            <div class="flashcard-front">
+                                <div class="flashcard-category-tag" id="fc-category-tag">b1</div>
+                                <div class="flashcard-word" id="fc-front-word">to accept</div>
+                                <div class="flashcard-hint">Click to reveal</div>
+                            </div>
+                            <div class="flashcard-back">
+                                <div class="flashcard-category-tag" id="fc-category-tag-back">b1</div>
+                                <div class="flashcard-word" id="fc-back-word">at acceptere</div>
+                                <div class="flashcard-conjugations" id="fc-conjugations">
+                                    <div class="fc-conj"><span class="fc-conj-label">Present:</span><span id="fc-present">accepterer</span></div>
+                                    <div class="fc-conj"><span class="fc-conj-label">Past:</span><span id="fc-past">accepterede</span></div>
+                                    <div class="fc-conj"><span class="fc-conj-label">Perfect:</span><span id="fc-perfect">har accepteret</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flashcard-actions">
+                        <button class="fc-action fc-action--hard" id="fc-btn-hard" onclick="rateCard('hard')" title="Hard - I didn't know this">
+                            <span class="fc-action-icon">😣</span>
+                            <span class="fc-action-label">Hard</span>
+                        </button>
+                        <button class="fc-action fc-action--ok" id="fc-btn-ok" onclick="rateCard('ok')" title="OK - I somewhat knew this">
+                            <span class="fc-action-icon">🤔</span>
+                            <span class="fc-action-label">OK</span>
+                        </button>
+                        <button class="fc-action fc-action--easy" id="fc-btn-easy" onclick="rateCard('easy')" title="Easy - I knew this well">
+                            <span class="fc-action-icon">😎</span>
+                            <span class="fc-action-label">Easy</span>
+                        </button>
+                    </div>
+
+                    <div class="flashcard-nav">
+                        <button class="btn-icon" id="fc-btn-prev" onclick="prevCard()" title="Previous card">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button class="btn-icon btn-favorite" id="fc-btn-fav" onclick="toggleFavorite()" title="Toggle favorite">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </button>
+                        <button class="btn-icon" id="fc-btn-shuffle" onclick="shuffleCards()" title="Shuffle cards">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                        </button>
+                        <button class="btn-icon" id="fc-btn-next" onclick="nextCard()" title="Next card">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== QUIZ VIEW ==================== -->
+            <section id="view-quiz" class="view">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Quiz Mode</h1>
+                        <p class="view-subtitle">Choose the correct Danish translation</p>
+                    </div>
+                    <div class="view-controls">
+                        <select id="quiz-category" class="select-control" aria-label="Quiz category">
+                            <option value="all">All Verbs</option>
+                            <option value="b1">Regular (b1)</option>
+                            <option value="b2">Regular (b2)</option>
+                            <option value="uv">Irregular (uv)</option>
+                            <option value="difficult">🔴 Difficult</option>
+                        </select>
+                        <select id="quiz-type" class="select-control" aria-label="Quiz type">
+                            <option value="en-da">English → Danish</option>
+                            <option value="da-en">Danish → English</option>
+                            <option value="conjugation">Conjugation</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quiz Setup -->
+                <div class="quiz-setup" id="quiz-setup">
+                    <div class="card quiz-setup-card">
+                        <h2>Configure Your Quiz</h2>
+                        <div class="quiz-option-group">
+                            <label>Number of Questions</label>
+                            <div class="quiz-amount-btns">
+                                <button class="quiz-amount-btn active" data-amount="10" id="quiz-amt-10">10</button>
+                                <button class="quiz-amount-btn" data-amount="20" id="quiz-amt-20">20</button>
+                                <button class="quiz-amount-btn" data-amount="50" id="quiz-amt-50">50</button>
+                                <button class="quiz-amount-btn" data-amount="100" id="quiz-amt-100">100</button>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--lg" id="btn-start-quiz-session" onclick="startQuiz()">
+                            Start Quiz 🚀
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Quiz -->
+                <div class="quiz-active" id="quiz-active" style="display:none">
+                    <div class="quiz-header">
+                        <div class="quiz-score">
+                            <span class="quiz-correct" id="quiz-correct">0</span> / <span class="quiz-total-q" id="quiz-total-q">10</span>
+                        </div>
+                        <div class="quiz-timer" id="quiz-timer">0:00</div>
+                        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+                    </div>
+
+                    <div class="quiz-question-card" id="quiz-question-card">
+                        <div class="quiz-q-number" id="quiz-q-number">Question 1</div>
+                        <div class="quiz-prompt" id="quiz-prompt">What is the Danish word for "to accept"?</div>
+                        <div class="quiz-options" id="quiz-options">
+                            <!-- Filled by JS -->
+                        </div>
+                        <div class="quiz-feedback" id="quiz-feedback" style="display:none">
+                            <div class="quiz-feedback-text" id="quiz-feedback-text"></div>
+                            <button class="btn btn--primary" id="btn-quiz-next" onclick="nextQuestion()">Next Question →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Results -->
+                <div class="quiz-results" id="quiz-results" style="display:none">
+                    <div class="card quiz-results-card">
+                        <div class="quiz-results-emoji" id="quiz-results-emoji">🎉</div>
+                        <h2 class="quiz-results-title" id="quiz-results-title">Great Job!</h2>
+                        <div class="quiz-results-score">
+                            <div class="quiz-results-big" id="quiz-results-big">8/10</div>
+                            <div class="quiz-results-pct" id="quiz-results-pct">80% Accuracy</div>
+                        </div>
+                        <div class="quiz-results-time" id="quiz-results-time">Completed in 2:34</div>
+                        <div class="quiz-results-actions">
+                            <button class="btn btn--primary" id="btn-retry-quiz" onclick="retryQuiz()">Try Again</button>
+                            <button class="btn btn--ghost" id="btn-review-mistakes" onclick="reviewMistakes()">Review Mistakes</button>
+                        </div>
+                        <div class="quiz-mistakes-list" id="quiz-mistakes-list" style="display:none"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== CONJUGATION VIEW ==================== -->
+            <section id="view-conjugation" class="view">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Conjugation Drill</h1>
+                        <p class="view-subtitle">Type the correct verb form</p>
+                    </div>
+                </div>
+
+                <div class="conjugation-container" id="conjugation-container">
+                    <div class="conj-card" id="conj-card">
+                        <div class="conj-verb-info">
+                            <div class="conj-english" id="conj-english">to accept</div>
+                            <div class="conj-infinitive" id="conj-infinitive">at acceptere</div>
+                            <div class="conj-type-badge" id="conj-type-badge">b1</div>
+                        </div>
+
+                        <div class="conj-form-group">
+                            <label class="conj-label" id="conj-form-label">Write the <strong>present tense</strong> form:</label>
+                            <div class="conj-input-wrapper">
+                                <input type="text" class="conj-input" id="conj-input" placeholder="Type here..." autocomplete="off" autocapitalize="off" spellcheck="false">
+                                <button class="btn btn--primary" id="btn-conj-check" onclick="checkConjugation()">Check</button>
+                            </div>
+                            <div class="conj-feedback" id="conj-feedback" style="display:none"></div>
+                        </div>
+
+                        <div class="conj-score-row">
+                            <span class="conj-score-correct">✅ <span id="conj-correct">0</span></span>
+                            <span class="conj-score-wrong">❌ <span id="conj-wrong">0</span></span>
+                        </div>
+
+                        <button class="btn btn--ghost btn--sm" id="btn-conj-skip" onclick="skipConjugation()">Skip →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== WORD LIST VIEW ==================== -->
+            <section id="view-wordlist" class="view">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Word List</h1>
+                        <p class="view-subtitle">Browse all 500 Danish verbs</p>
+                    </div>
+                </div>
+
+                <div class="wordlist-controls">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" class="search-input" id="wordlist-search" placeholder="Search verbs..." aria-label="Search verbs">
+                    </div>
+                    <div class="wordlist-filters">
+                        <button class="filter-chip active" data-filter="all" id="filter-all">All</button>
+                        <button class="filter-chip" data-filter="b1" id="filter-b1">Regular (b1)</button>
+                        <button class="filter-chip" data-filter="b2" id="filter-b2">Regular (b2)</button>
+                        <button class="filter-chip" data-filter="uv" id="filter-uv">Irregular (uv)</button>
+                        <button class="filter-chip" data-filter="favorites" id="filter-favorites">⭐ Favorites</button>
+                    </div>
+                </div>
+
+                <div class="wordlist-table-wrapper">
+                    <table class="wordlist-table" id="wordlist-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="number">#</th>
+                                <th class="sortable" data-sort="english">English</th>
+                                <th class="sortable" data-sort="danish">Danish (Infinitive)</th>
+                                <th>Present</th>
+                                <th>Past</th>
+                                <th>Perfect</th>
+                                <th class="sortable" data-sort="type">Type</th>
+                                <th>⭐</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wordlist-tbody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="wordlist-pagination" id="wordlist-pagination"></div>
+            </section>
+
+            <!-- ==================== PROGRESS VIEW ==================== -->
+            <section id="view-progress" class="view">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Your Progress</h1>
+                        <p class="view-subtitle">Track your learning journey</p>
+                    </div>
+                    <button class="btn btn--ghost btn--sm" id="btn-reset-progress" onclick="resetProgress()">Reset All Progress</button>
+                </div>
+
+                <div class="progress-grid">
+                    <div class="card progress-overview">
+                        <h2 class="card-title">Overall Progress</h2>
+                        <div class="progress-ring-container">
+                            <svg class="progress-ring" viewBox="0 0 200 200">
+                                <circle class="progress-ring-bg" cx="100" cy="100" r="85" />
+                                <circle class="progress-ring-fill" id="progress-ring-fill" cx="100" cy="100" r="85" />
+                            </svg>
+                            <div class="progress-ring-text">
+                                <span class="progress-ring-pct" id="progress-ring-pct">0%</span>
+                                <span class="progress-ring-label">Complete</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card progress-breakdown">
+                        <h2 class="card-title">Mastery Levels</h2>
+                        <div class="mastery-levels">
+                            <div class="mastery-level">
+                                <div class="mastery-bar-wrapper">
+                                    <div class="mastery-bar mastery-bar--new" id="mastery-new-bar"></div>
+                                </div>
+                                <div class="mastery-info">
+                                    <span class="mastery-label">🆕 New</span>
+                                    <span class="mastery-count" id="mastery-new-count">500</span>
+                                </div>
+                            </div>
+                            <div class="mastery-level">
+                                <div class="mastery-bar-wrapper">
+                                    <div class="mastery-bar mastery-bar--learning" id="mastery-learning-bar"></div>
+                                </div>
+                                <div class="mastery-info">
+                                    <span class="mastery-label">📖 Learning</span>
+                                    <span class="mastery-count" id="mastery-learning-count">0</span>
+                                </div>
+                            </div>
+                            <div class="mastery-level">
+                                <div class="mastery-bar-wrapper">
+                                    <div class="mastery-bar mastery-bar--familiar" id="mastery-familiar-bar"></div>
+                                </div>
+                                <div class="mastery-info">
+                                    <span class="mastery-label">🟡 Familiar</span>
+                                    <span class="mastery-count" id="mastery-familiar-count">0</span>
+                                </div>
+                            </div>
+                            <div class="mastery-level">
+                                <div class="mastery-bar-wrapper">
+                                    <div class="mastery-bar mastery-bar--mastered" id="mastery-mastered-bar"></div>
+                                </div>
+                                <div class="mastery-info">
+                                    <span class="mastery-label">⭐ Mastered</span>
+                                    <span class="mastery-count" id="mastery-mastered-count">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card progress-history">
+                        <h2 class="card-title">Session History</h2>
+                        <div class="history-list" id="history-list">
+                            <div class="history-empty">No sessions yet. Start learning! 🚀</div>
+                        </div>
+                    </div>
+
+                    <div class="card progress-heatmap">
+                        <h2 class="card-title">Activity Calendar</h2>
+                        <div class="heatmap-container" id="heatmap-container">
+                            <!-- Filled by JS -->
+                        </div>
+                        <div class="heatmap-legend">
+                            <span>Less</span>
+                            <div class="heatmap-square heatmap-0"></div>
+                            <div class="heatmap-square heatmap-1"></div>
+                            <div class="heatmap-square heatmap-2"></div>
+                            <div class="heatmap-square heatmap-3"></div>
+                            <div class="heatmap-square heatmap-4"></div>
+                            <span>More</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
