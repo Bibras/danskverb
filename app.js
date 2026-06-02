@@ -3,6 +3,37 @@
 // Interactive vocabulary builder for 500 Danish verbs
 // ===================================================================
 
+// ─── Danish Pronunciation (Web Speech API) ───
+let danishVoice = null;
+
+function initSpeech() {
+    if (!('speechSynthesis' in window)) return;
+    
+    function findDanishVoice() {
+        const voices = speechSynthesis.getVoices();
+        danishVoice = voices.find(v => v.lang === 'da-DK')
+            || voices.find(v => v.lang.startsWith('da'))
+            || null;
+    }
+    
+    findDanishVoice();
+    speechSynthesis.onvoiceschanged = findDanishVoice;
+}
+
+function speakDanish(text) {
+    if (!('speechSynthesis' in window)) {
+        showToast('Speech not supported in this browser');
+        return;
+    }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'da-DK';
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
+    if (danishVoice) utterance.voice = danishVoice;
+    speechSynthesis.speak(utterance);
+}
+
 // ─── State Management ─── 
 const STATE_KEY = 'danskverb_state';
 
@@ -256,6 +287,12 @@ function initVerbOfDay() {
     document.getElementById('vod-past').textContent = verb.past;
     document.getElementById('vod-perfect').textContent = `har ${verb.perfect}`;
 
+    // Wire up speak button
+    const speakBtn = document.getElementById('vod-speak-btn');
+    if (speakBtn) {
+        speakBtn.onclick = () => speakDanish(`at ${verb.danish}. ${verb.present}. ${verb.past}. har ${verb.perfect}`);
+    }
+
     // Example sentence
     const example = EXAMPLE_SENTENCES[verb.danish];
     const exampleEl = document.getElementById('vod-example');
@@ -351,6 +388,21 @@ function renderFlashcard() {
     document.getElementById('fc-present').textContent = verb.present;
     document.getElementById('fc-past').textContent = verb.past;
     document.getElementById('fc-perfect').textContent = `har ${verb.perfect}`;
+
+    // Wire up speak buttons
+    const fcSpeakFront = document.getElementById('fc-speak-front');
+    const fcSpeakBack = document.getElementById('fc-speak-back');
+    if (fcSpeakFront) {
+        if (direction === 'da-en') {
+            fcSpeakFront.style.display = '';
+            fcSpeakFront.onclick = (e) => { e.stopPropagation(); speakDanish(`at ${verb.danish}`); };
+        } else {
+            fcSpeakFront.style.display = 'none';
+        }
+    }
+    if (fcSpeakBack) {
+        fcSpeakBack.onclick = (e) => { e.stopPropagation(); speakDanish(`at ${verb.danish}. ${verb.present}. ${verb.past}. har ${verb.perfect}`); };
+    }
 
     // Favorite button
     const favBtn = document.getElementById('fc-btn-fav');
@@ -718,6 +770,12 @@ function renderConjugation() {
     document.getElementById('conj-input').value = '';
     document.getElementById('conj-input').classList.remove('correct', 'wrong');
     document.getElementById('conj-feedback').style.display = 'none';
+
+    // Wire up speak button
+    const conjSpeak = document.getElementById('conj-speak-btn');
+    if (conjSpeak) {
+        conjSpeak.onclick = () => speakDanish(`at ${verb.danish}`);
+    }
     document.getElementById('conj-correct').textContent = conjCorrectCount;
     document.getElementById('conj-wrong').textContent = conjWrongCount;
 
@@ -854,7 +912,12 @@ function renderWordList() {
         <tr>
             <td>${v.id}</td>
             <td>to ${v.english}</td>
-            <td>at ${v.danish}</td>
+            <td>
+                <span class="danish-cell">
+                    <button class="speak-btn-mini" onclick="speakDanish('at ${v.danish.replace(/'/g, "\\'")}'" title="Listen" aria-label="Pronounce">🔊</button>
+                    at ${v.danish}
+                </span>
+            </td>
             <td>${v.present}</td>
             <td>${v.past}</td>
             <td>har ${v.perfect}</td>
@@ -1026,6 +1089,7 @@ function escapeHtml(str) {
 // INITIALIZATION
 // ===================================================================
 document.addEventListener('DOMContentLoaded', () => {
+    initSpeech();
     initParticles();
     updateStreak();
     saveState();

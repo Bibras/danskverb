@@ -163,6 +163,7 @@
                     <div class="card verb-of-day" id="verb-of-day-card">
                         <div class="vod-badge">✨ Verb of the Day</div>
                         <div class="vod-danish" id="vod-danish">at lære</div>
+                        <button class="speak-btn" id="vod-speak-btn" title="Listen to pronunciation">🔊</button>
                         <div class="vod-english" id="vod-english">to learn</div>
                         <div class="vod-conjugation" id="vod-conjugation">
                             <div class="vod-form"><span class="vod-label">Present</span><span class="vod-value" id="vod-present">lærer</span></div>
@@ -218,11 +219,13 @@
                             <div class="flashcard-front">
                                 <div class="flashcard-category-tag" id="fc-category-tag">b1</div>
                                 <div class="flashcard-word" id="fc-front-word">to accept</div>
+                                <button class="speak-btn" id="fc-speak-front" style="display:none" onclick="event.stopPropagation()" title="Listen to pronunciation">🔊</button>
                                 <div class="flashcard-hint">Click to reveal</div>
                             </div>
                             <div class="flashcard-back">
                                 <div class="flashcard-category-tag" id="fc-category-tag-back">b1</div>
                                 <div class="flashcard-word" id="fc-back-word">at acceptere</div>
+                                <button class="speak-btn" id="fc-speak-back" onclick="event.stopPropagation()" title="Listen to pronunciation">🔊</button>
                                 <div class="flashcard-conjugations" id="fc-conjugations">
                                     <div class="fc-conj"><span class="fc-conj-label">Present:</span><span id="fc-present">accepterer</span></div>
                                     <div class="fc-conj"><span class="fc-conj-label">Past:</span><span id="fc-past">accepterede</span></div>
@@ -361,7 +364,10 @@
                     <div class="conj-card" id="conj-card">
                         <div class="conj-verb-info">
                             <div class="conj-english" id="conj-english">to accept</div>
-                            <div class="conj-infinitive" id="conj-infinitive">at acceptere</div>
+                            <div class="conj-infinitive-row">
+                                <div class="conj-infinitive" id="conj-infinitive">at acceptere</div>
+                                <button class="speak-btn" id="conj-speak-btn" title="Listen to pronunciation">🔊</button>
+                            </div>
                             <div class="conj-type-badge" id="conj-type-badge">b1</div>
                         </div>
 
