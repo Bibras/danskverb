@@ -3,36 +3,70 @@
 // Interactive vocabulary builder for 500 Danish verbs
 // ===================================================================
 
-// ─── Danish Pronunciation (Web Speech API) ───
-let danishVoice = null;
+// ─── Danish Pronunciation (Google Translate TTS + fallback) ───
+let currentAudio = null;
 
 function initSpeech() {
-    if (!('speechSynthesis' in window)) return;
-    
-    function findDanishVoice() {
-        const voices = speechSynthesis.getVoices();
-        danishVoice = voices.find(v => v.lang === 'da-DK')
-            || voices.find(v => v.lang.startsWith('da'))
-            || null;
-    }
-    
-    findDanishVoice();
-    speechSynthesis.onvoiceschanged = findDanishVoice;
+    // No initialization needed — audio is played on-demand
 }
 
 function speakDanish(text) {
+    // Stop any currently playing audio
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+    }
+
+    // Split on periods for sequential playback of multiple forms
+    const parts = text.split('.').map(s => s.trim()).filter(s => s.length > 0);
+    playPartsSequentially(parts, 0);
+}
+
+function playPartsSequentially(parts, index) {
+    if (index >= parts.length) {
+        currentAudio = null;
+        return;
+    }
+
+    const text = parts[index];
+    const encoded = encodeURIComponent(text);
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=da&client=tw-ob&q=${encoded}`;
+
+    const audio = new Audio(url);
+    currentAudio = audio;
+
+    audio.onended = () => {
+        setTimeout(() => playPartsSequentially(parts, index + 1), 350);
+    };
+
+    audio.onerror = () => {
+        console.warn('Google TTS failed, falling back to Web Speech API');
+        fallbackSpeakAll(parts, index);
+    };
+
+    audio.play().catch(() => {
+        console.warn('Google TTS blocked, falling back to Web Speech API');
+        fallbackSpeakAll(parts, index);
+    });
+}
+
+function fallbackSpeakAll(parts, fromIndex) {
     if (!('speechSynthesis' in window)) {
-        showToast('Speech not supported in this browser');
+        showToast('⚠️ Audio not available in this browser');
         return;
     }
     speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const remaining = parts.slice(fromIndex).join('. ');
+    const utterance = new SpeechSynthesisUtterance(remaining);
     utterance.lang = 'da-DK';
     utterance.rate = 0.85;
-    utterance.pitch = 1;
-    if (danishVoice) utterance.voice = danishVoice;
+    const voices = speechSynthesis.getVoices();
+    const daVoice = voices.find(v => v.lang === 'da-DK') || voices.find(v => v.lang.startsWith('da'));
+    if (daVoice) utterance.voice = daVoice;
     speechSynthesis.speak(utterance);
 }
+
 
 // ─── State Management ─── 
 const STATE_KEY = 'danskverb_state';
