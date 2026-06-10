@@ -3,20 +3,84 @@
 // Interactive vocabulary builder for 500 Danish verbs
 // ===================================================================
 
-// ─── Danish Pronunciation (Multiple TTS sources) ───
+// ─── Danish Pronunciation ───
+// Uses Forvo (real native speaker recordings) as primary source.
+// Google Translate TTS as optional inline fallback.
 let currentAudio = null;
-let ttsSource = 'google'; // 'google' or 'browser'
 
 function initSpeech() {
-    // Pre-load browser voices for fallback
+    // Pre-load browser voices in case user switches to TTS mode
     if ('speechSynthesis' in window) {
         speechSynthesis.getVoices();
         speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
     }
 }
 
+/**
+ * Primary pronunciation: opens Forvo.com with native Danish recordings.
+ * Extracts the core verb (removes "at ", "har " prefixes) for the lookup.
+ */
 function speakDanish(text) {
     // Stop any currently playing audio
+    stopAudio();
+
+    // Extract the first/main word from the text (before any period)
+    const mainPart = text.split('.')[0].trim();
+    // Remove Danish prefixes for cleaner lookup
+    const cleanWord = mainPart
+        .replace(/^at\s+/i, '')
+        .replace(/^har\s+/i, '')
+        .trim();
+
+    if (!cleanWord) return;
+
+    // Try Google TTS inline first (googleapis with gtx client)
+    const encoded = encodeURIComponent(cleanWord);
+    const url = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=da&q=${encoded}`;
+
+    const audio = new Audio();
+    currentAudio = audio;
+
+    // Timeout: if audio doesn't start playing within 2 seconds, open Forvo
+    const timeout = setTimeout(() => {
+        stopAudio();
+        openForvo(cleanWord);
+    }, 2000);
+
+    audio.oncanplaythrough = () => {
+        clearTimeout(timeout);
+    };
+
+    audio.onended = () => {
+        currentAudio = null;
+    };
+
+    audio.onerror = () => {
+        clearTimeout(timeout);
+        openForvo(cleanWord);
+    };
+
+    audio.src = url;
+    audio.play().catch(() => {
+        clearTimeout(timeout);
+        openForvo(cleanWord);
+    });
+}
+
+/**
+ * Opens Forvo.com for real native Danish pronunciation.
+ */
+function openForvo(word) {
+    const encoded = encodeURIComponent(word);
+    const forvoUrl = `https://forvo.com/word/${encoded}/#da`;
+    window.open(forvoUrl, 'forvo_pronunciation', 'width=600,height=500,scrollbars=yes');
+    showToast('🔊 Opening native Danish pronunciation on Forvo');
+}
+
+/**
+ * Stop any currently playing audio
+ */
+function stopAudio() {
     if (currentAudio) {
         currentAudio.pause();
         currentAudio.currentTime = 0;
@@ -25,70 +89,8 @@ function speakDanish(text) {
     if ('speechSynthesis' in window) {
         speechSynthesis.cancel();
     }
-
-    // Split on periods for sequential playback of conjugation forms
-    const parts = text.split('.').map(s => s.trim()).filter(s => s.length > 0);
-    playPartsSequentially(parts, 0);
 }
 
-function playPartsSequentially(parts, index) {
-    if (index >= parts.length) {
-        currentAudio = null;
-        return;
-    }
-
-    const text = parts[index];
-    const encoded = encodeURIComponent(text);
-
-    // Use googleapis.com with client=gtx — this reliably returns
-    // the correct language audio based on the tl parameter
-    const url = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=da&q=${encoded}`;
-
-    const audio = new Audio();
-    currentAudio = audio;
-
-    audio.onended = () => {
-        setTimeout(() => playPartsSequentially(parts, index + 1), 400);
-    };
-
-    audio.onerror = () => {
-        // If Google TTS fails, fall back to browser speech synthesis
-        browserSpeak(parts, index);
-    };
-
-    audio.src = url;
-    audio.play().catch(() => {
-        browserSpeak(parts, index);
-    });
-}
-
-function browserSpeak(parts, fromIndex) {
-    if (!('speechSynthesis' in window)) {
-        showToast('⚠️ Audio not available');
-        return;
-    }
-
-    const remaining = parts.slice(fromIndex);
-
-    function speakPart(i) {
-        if (i >= remaining.length) return;
-        const utterance = new SpeechSynthesisUtterance(remaining[i]);
-        utterance.lang = 'da-DK';
-        utterance.rate = 0.8;
-        // Try to find a Danish voice
-        const voices = speechSynthesis.getVoices();
-        const daVoice = voices.find(v => v.lang === 'da-DK')
-            || voices.find(v => v.lang.startsWith('da'));
-        if (daVoice) utterance.voice = daVoice;
-        utterance.onend = () => {
-            setTimeout(() => speakPart(i + 1), 300);
-        };
-        speechSynthesis.speak(utterance);
-    }
-
-    speechSynthesis.cancel();
-    speakPart(0);
-}
 
 
 
