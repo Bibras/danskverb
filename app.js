@@ -3,11 +3,16 @@
 // Interactive vocabulary builder for 500 Danish verbs
 // ===================================================================
 
-// ─── Danish Pronunciation (Google Translate TTS + fallback) ───
+// ─── Danish Pronunciation (Multiple TTS sources) ───
 let currentAudio = null;
+let ttsSource = 'google'; // 'google' or 'browser'
 
 function initSpeech() {
-    // No initialization needed — audio is played on-demand
+    // Pre-load browser voices for fallback
+    if ('speechSynthesis' in window) {
+        speechSynthesis.getVoices();
+        speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+    }
 }
 
 function speakDanish(text) {
@@ -17,8 +22,11 @@ function speakDanish(text) {
         currentAudio.currentTime = 0;
         currentAudio = null;
     }
+    if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+    }
 
-    // Split on periods for sequential playback of multiple forms
+    // Split on periods for sequential playback of conjugation forms
     const parts = text.split('.').map(s => s.trim()).filter(s => s.length > 0);
     playPartsSequentially(parts, 0);
 }
@@ -31,41 +39,57 @@ function playPartsSequentially(parts, index) {
 
     const text = parts[index];
     const encoded = encodeURIComponent(text);
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=da&client=tw-ob&q=${encoded}`;
 
-    const audio = new Audio(url);
+    // Use googleapis.com with client=gtx — this reliably returns
+    // the correct language audio based on the tl parameter
+    const url = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=da&q=${encoded}`;
+
+    const audio = new Audio();
     currentAudio = audio;
 
     audio.onended = () => {
-        setTimeout(() => playPartsSequentially(parts, index + 1), 350);
+        setTimeout(() => playPartsSequentially(parts, index + 1), 400);
     };
 
     audio.onerror = () => {
-        console.warn('Google TTS failed, falling back to Web Speech API');
-        fallbackSpeakAll(parts, index);
+        // If Google TTS fails, fall back to browser speech synthesis
+        browserSpeak(parts, index);
     };
 
+    audio.src = url;
     audio.play().catch(() => {
-        console.warn('Google TTS blocked, falling back to Web Speech API');
-        fallbackSpeakAll(parts, index);
+        browserSpeak(parts, index);
     });
 }
 
-function fallbackSpeakAll(parts, fromIndex) {
+function browserSpeak(parts, fromIndex) {
     if (!('speechSynthesis' in window)) {
-        showToast('⚠️ Audio not available in this browser');
+        showToast('⚠️ Audio not available');
         return;
     }
+
+    const remaining = parts.slice(fromIndex);
+
+    function speakPart(i) {
+        if (i >= remaining.length) return;
+        const utterance = new SpeechSynthesisUtterance(remaining[i]);
+        utterance.lang = 'da-DK';
+        utterance.rate = 0.8;
+        // Try to find a Danish voice
+        const voices = speechSynthesis.getVoices();
+        const daVoice = voices.find(v => v.lang === 'da-DK')
+            || voices.find(v => v.lang.startsWith('da'));
+        if (daVoice) utterance.voice = daVoice;
+        utterance.onend = () => {
+            setTimeout(() => speakPart(i + 1), 300);
+        };
+        speechSynthesis.speak(utterance);
+    }
+
     speechSynthesis.cancel();
-    const remaining = parts.slice(fromIndex).join('. ');
-    const utterance = new SpeechSynthesisUtterance(remaining);
-    utterance.lang = 'da-DK';
-    utterance.rate = 0.85;
-    const voices = speechSynthesis.getVoices();
-    const daVoice = voices.find(v => v.lang === 'da-DK') || voices.find(v => v.lang.startsWith('da'));
-    if (daVoice) utterance.voice = daVoice;
-    speechSynthesis.speak(utterance);
+    speakPart(0);
 }
+
 
 
 // ─── State Management ─── 
